@@ -1,0 +1,17 @@
+{
+  "name": "Pause · 情绪陪伴",
+  "short_name": "Pause",
+  "description": "在情绪替你做决定之前，先陪你停一下。事件记录、AI 陪伴分析与每日练习。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a2040",
+  "theme_color": "#3B82F6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

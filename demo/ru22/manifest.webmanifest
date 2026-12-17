@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "茹的22岁",
+  "short_name": "茹的22岁",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17120f",
+  "theme_color": "#211711",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "ru22-icon-v2-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ru22-icon-v2-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

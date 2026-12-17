@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>王德玉 — vibecoding builds</title>
+<meta name="description" content="王德玉的 vibecoding 作品集：从一句话需求到能跑的产品。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='92' fill='%23fe3c01'%3E*%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=EB+Garamond:ital,wght@1,600&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#000;--paper:#fff;--orange:#fe3c01;--blue:#0b1dff;--gray:#ababab;
+    --sans:"Outfit","Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --serif:"EB Garamond",Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  ul{list-style:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  ::selection{background:var(--orange);color:#fff}
+
+  /* ---------- 磁吸环光标（仅桌面细指针） ---------- */
+  .mag-cur{position:fixed;left:0;top:0;width:0;height:0;z-index:1200;pointer-events:none;opacity:0;transition:opacity .26s}
+  .mag-cur.on{opacity:1}
+  .mag-cur .ring{
+    position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;
+    border:1.5px solid #111;border-radius:50%;will-change:transform;
+    box-shadow:0 0 0 1px rgba(255,255,255,.55);
+    transition:width .34s cubic-bezier(.16,1,.3,1),height .34s cubic-bezier(.16,1,.3,1),
+               margin .34s cubic-bezier(.16,1,.3,1),border-color .26s;
+  }
+  .mag-cur.hover .ring{width:52px;height:52px;margin:-26px 0 0 -26px;border-color:var(--orange)}
+  .mag-cur .dot{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--orange)}
+  .mag-cur .rip{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--orange);border-radius:50%;opacity:0}
+  .mag-cur.click .rip{animation:magRip .62s cubic-bezier(.2,.7,.3,1) both}
+  .mag-cur.click .rip.r2{animation-delay:.08s}
+  @keyframes magRip{from{opacity:.9;transform:scale(.85)}to{opacity:0;transform:scale(2.6)}}
+  @media (hover:hover) and (pointer:fine){body,a,button,.pcard{cursor:none}}
+
+  /* ---------- 顶部条 ---------- */
+  .bar{
+    position:fixed;left:0;right:0;top:0;z-index:60;height:56px;display:flex;align-items:center;gap:14px;
+    padding:0 1.66vw;font-size:12.5px;letter-spacing:.02em;color:#111;
+  }
+  .bar .l{font-weight:500}
+  .bar .r{margin-left:auto;display:flex;gap:18px;align-items:center}
+  .bar .r .st{display:flex;align-items:center;gap:6px}
+  .bar .r .st i{width:6px;height:6px;border-radius:50%;background:#0ade3f;display:block}
+  .bar .num{font-family:var(--mono);font-size:11.5px;opacity:.8}
+
+  /* ---------- hero ---------- */
+  .hero{padding:15vh 1.66vw 0;position:relative}
+  .hero h1{
+    font-size:clamp(60px,11.4vw,168px);font-weight:800;letter-spacing:-.045em;line-height:.86;
+    display:flex;align-items:flex-start;gap:.04em;
+  }
+  .hero h1 .ast{color:var(--orange);font-size:.52em;line-height:1;transform:translateY(.06em)}
+  .hero .row{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:40px;
+    margin-top:clamp(22px,3.4vw,44px);padding-bottom:clamp(18px,2.6vw,34px);
+    border-bottom:1px solid #e6e2dd;
+  }
+  .hero .note{max-width:34ch;font-size:clamp(14px,1.15vw,17px);line-height:1.65;color:#3b3b3b}
+  .hero .note b{color:var(--orange);font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.12em}
+  .hero .meta{font-family:var(--mono);font-size:11.5px;color:#8a8a8a;text-align:right;line-height:1.9;white-space:nowrap}
+
+  /* ---------- 作品网格 ---------- */
+  .works{padding:clamp(26px,3.2vw,50px) 1.66vw clamp(40px,5vw,80px)}
+  .whead{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+    border-top:1px solid #e6e2dd;padding-top:14px;margin-bottom:clamp(16px,1.8vw,26px);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#a8a29a;
+  }
+  .wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(18px,2vw,30px)}
+  .pcard{
+    display:flex;flex-direction:column;border-radius:clamp(14px,1.2vw,20px);overflow:hidden;
+    background:#f3f0ec;opacity:0;transform:translateY(26px);
+    transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1),box-shadow .5s;
+  }
+  .pcard.in{opacity:1;transform:none}
+  .pcard:hover{box-shadow:0 40px 70px -40px rgba(0,0,0,.45)}
+  .pcover{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate}
+  .pcover .fill{
+    position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1);
+    display:grid;place-items:center;
+  }
+  .pcard:hover .pcover .fill{transform:scale(1.035)}
+  .pcover .big{font-size:clamp(44px,5.4vw,84px);font-weight:800;letter-spacing:-.05em;color:rgba(0,0,0,.42)}
+  .cover-a{background:linear-gradient(140deg,#ffd7c7,#ff9d7a 45%,#fe3c01)}
+  .cover-b{background:linear-gradient(140deg,#0b1dff,#5f6bff 58%,#d6dcff)}
+  .cover-b .big{color:rgba(255,255,255,.78)}
+  .cover-pause{background:linear-gradient(155deg,#eef3ff,#c9d9ff 42%,#3b82f6)}
+  .cover-ru22{background:linear-gradient(155deg,#fff7f1,#ffe2d0 52%,#f4b295)}
+  .pcover .device{
+    position:absolute;left:50%;top:16px;transform:translateX(-50%);
+    width:43%;border-radius:20px;overflow:hidden;
+    box-shadow:0 24px 46px -18px rgba(12,36,90,.55),0 0 0 5px rgba(255,255,255,.92);
+    transition:transform .9s cubic-bezier(.16,1,.3,1);
+  }
+  .pcover .device img{display:block;width:100%}
+  .pcard:hover .pcover .device{transform:translateX(-50%) translateY(-7px)}
+  .pcover .art{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:44%;border-radius:24px;box-shadow:0 26px 54px -20px rgba(150,80,40,.55);
+    transition:transform .9s cubic-bezier(.16,1,.3,1);
+  }
+  .pcard:hover .pcover .art{transform:translate(-50%,-50%) scale(1.035)}
+  .pj-cover img{display:block;height:clamp(300px,34vw,470px);width:auto;max-width:100%}
+  .pj-cover .icon{height:auto;width:clamp(180px,22vw,290px);border-radius:26px;box-shadow:0 26px 50px -22px rgba(150,80,40,.55)}
+  .pj-cover.contain{background:linear-gradient(155deg,#fff7f1,#ffe2d0 55%,#f4b295)}
+  .badge{
+    position:absolute;left:14px;top:14px;z-index:2;
+    font-size:10.5px;letter-spacing:.14em;padding:5px 10px;border-radius:20px;
+    background:#111;color:#fff;font-weight:600;
+  }
+  .badge.live{background:var(--orange)}
+  .badge.oss{background:var(--blue)}
+  .phint{
+    position:absolute;right:14px;bottom:14px;z-index:2;
+    font-size:11px;letter-spacing:.06em;padding:7px 12px;border-radius:20px;
+    background:rgba(255,255,255,.94);color:#111;
+    opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;
+  }
+  .pcard:hover .phint{opacity:1;transform:none}
+  .pbody{padding:clamp(16px,1.4vw,22px);display:flex;flex-direction:column;flex:1}
+  .pbody h3{font-size:clamp(20px,1.7vw,27px);font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:.4em}
+  .pbody h3 .idx{font-family:var(--mono);font-size:11px;color:#a8a29a;letter-spacing:.08em;font-weight:400}
+  /* 一句话说清「给谁 / 干什么」，两张卡对齐成一组 */
+  .puse{
+    margin-top:10px;display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#6b6560;
+    background:#fff;border:1px solid #e4dfd8;border-radius:20px;padding:4px 10px;
+  }
+  .puse i{width:5px;height:5px;border-radius:50%;background:var(--orange);flex:0 0 auto}
+  .pbody p{margin-top:10px;font-size:clamp(13px,1vw,15px);line-height:1.6;color:#545454}
+  .ptags{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+  .ptags span{
+    font-family:var(--mono);font-size:10.5px;color:#444;background:#fff;
+    border:1px solid #e4dfd8;border-radius:5px;padding:4px 8px;
+  }
+
+  /* ---------- 页脚 ---------- */
+  .foot{padding:0 1.66vw 40px}
+  .foot .fline{border-top:1px solid #e6e2dd;padding-top:22px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:clamp(12px,1vw,14px);color:#4a4a4a}
+  .foot .fline .hl{color:var(--orange);font-family:var(--serif);font-style:italic}
+  .giant{
+    margin-top:clamp(24px,4vw,56px);
+    font-size:clamp(64px,13.6vw,196px);font-weight:900;letter-spacing:-.05em;line-height:.86;
+    display:flex;align-items:flex-start;
+  }
+  .giant .ast{color:var(--orange);font-size:.5em;line-height:1;transform:translateY(.08em)}
+
+  /* ---------- 项目详情 ---------- */
+  .proj{
+    position:fixed;inset:0;z-index:900;background:#fff;overflow-y:auto;overscroll-behavior:contain;
+    opacity:0;pointer-events:none;
+    transform:perspective(1400px) rotateX(5deg) translateY(46px) scale(.985);
+    transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .proj.on{opacity:1;pointer-events:auto;transform:none}
+  body.case-open .wrapmain{filter:blur(5px);transform:scale(.972);transition:transform .6s cubic-bezier(.16,1,.3,1),filter .6s}
+  .wrapmain{transition:transform .6s cubic-bezier(.16,1,.3,1),filter .6s}
+  .pj{width:min(1180px,92vw);margin:0 auto;padding:92px 0 90px}
+  .pj-back{
+    position:fixed;left:1.66vw;top:16px;z-index:60;font-size:12.5px;letter-spacing:.02em;
+    display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:22px;
+    background:#f3f0ec;color:#111;box-shadow:0 8px 20px -14px rgba(0,0,0,.5);
+  }
+  .pj-back:hover{background:#111;color:#fff}
+  .pj-kick{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#a8a29a;display:flex;gap:14px;align-items:center}
+  .pj-kick .st{color:var(--orange)}
+  .pj h2{font-size:clamp(40px,5.6vw,84px);font-weight:800;letter-spacing:-.045em;line-height:.95;margin-top:14px}
+  .pj .tagline{margin-top:14px;font-size:clamp(15px,1.35vw,20px);line-height:1.6;color:#444;max-width:52ch}
+  .pj-cover{
+    margin:clamp(22px,2.6vw,36px) auto 0;border-radius:clamp(14px,1.2vw,20px);
+    height:clamp(300px,34vw,470px);width:min(100%,860px);max-width:100%;
+    display:grid;place-items:center;position:relative;overflow:hidden;
+  }
+  .pj-cover span{font-family:var(--mono);font-size:12px;color:rgba(0,0,0,.42);letter-spacing:.1em}
+  .pj-meta{display:flex;gap:38px;flex-wrap:wrap;margin-top:22px;font-size:12.5px;color:#6a6a6a}
+  .pj-meta b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#a8a29a;margin-bottom:5px;font-weight:400}
+  .pj-blocks{display:grid;grid-template-columns:1.15fr 1fr .9fr;gap:18px;margin-top:clamp(26px,3vw,44px)}
+  .blk{background:#f6f4f1;border-radius:14px;padding:20px 22px}
+  .blk h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:#a8a29a;margin-bottom:10px;font-weight:400}
+  .blk p{font-size:14.5px;line-height:1.7;color:#333}
+  .blk.dark{background:#0e0e10;color:#e6e6ec}
+  .blk.dark h4{color:#6b6b76}
+  .blk.dark pre{
+    font-family:var(--mono);font-size:12.5px;line-height:1.8;white-space:pre-wrap;color:#cfcfda;
+  }
+  .blk.dark pre .s{color:#ffb26b}
+  .pj-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;padding:12px 20px;border-radius:10px;background:#111;color:#fff;transition:transform .3s,background .3s}
+  .btn.o{background:var(--orange)}
+  .btn.ghost{background:#f3f0ec;color:#111}
+  .btn:hover{transform:translateY(-2px)}
+
+  /* ---------- 真实前端（手机壳 iframe） ---------- */
+  .demo{margin:clamp(22px,3vw,40px) 0 10px;display:flex;flex-direction:column;align-items:center;gap:15px}
+  .dphone{
+    width:min(378px,88vw);border-radius:46px;background:#0c0c0e;padding:10px;flex:0 0 auto;
+    box-shadow:0 46px 84px -36px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.06);position:relative;
+  }
+  /* 屏幕按 iPhone 12/13 的 390×844 逻辑视口排，再整体缩放到手机壳宽度，
+     这样里面的真实前端不会因为壳子变窄而被裁掉底部 */
+  .dscr{
+    position:relative;width:100%;aspect-ratio:390/844;border-radius:38px;overflow:hidden;background:#fff;isolation:isolate;
+  }
+  .dscr .dload{
+    position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:#fff;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:#c2c2c2;
+  }
+  .dscr iframe{
+    position:absolute;top:0;left:0;z-index:2;display:block;width:390px;height:844px;border:0;background:#fff;
+    transform-origin:0 0;
+  }
+  .dnote{
+    font-family:var(--mono);font-size:11.5px;color:#8a8a8a;letter-spacing:.02em;
+    text-align:center;max-width:48ch;line-height:1.75;
+  }
+  .dnote b{color:var(--orange);font-weight:500}
+  .dnote a{color:#111;border-bottom:1px solid #d8d3cc}
+  .dnote a:hover{color:var(--orange);border-color:var(--orange)}
+  .dremote{position:absolute;inset:0;z-index:3;display:none;background:#fff6f1}
+  .dremote.on{display:block}
+  .dremote img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+  .dremote p{
+    position:absolute;left:10px;right:10px;bottom:10px;z-index:2;
+    padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.94);
+    font-family:var(--mono);font-size:10.5px;line-height:1.7;color:#5b4a42;text-align:center;
+  }
+
+  /* ---------- 手机 ---------- */
+  @media (max-width:760px){
+    .bar{height:48px;font-size:11.5px}
+    .bar .r .num{display:none}
+    .hero{padding-top:16vh}
+    .hero h1{flex-wrap:nowrap}
+    .hero .row{flex-direction:column;align-items:flex-start;gap:16px}
+    .hero .meta{text-align:left}
+    .wgrid{grid-template-columns:1fr}
+    .pj{width:90vw;padding:74px 0 70px}
+    .pj-back{top:10px}
+    .pj-blocks{grid-template-columns:1fr}
+    .pj-cover{height:clamp(280px,72vw,360px);width:100%}
+    .pj-cover img{height:clamp(280px,72vw,360px)}
+    .pj-cover .icon{height:auto;width:clamp(170px,48vw,230px)}
+    .phint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+.backlink{margin-right:1.1em;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;opacity:.7}
+  .backlink:hover{opacity:1}
+  </style>
+</head>
+<body>
+
+<!-- 磁吸环光标 -->
+<div class="mag-cur" id="magCur" aria-hidden="true">
+  <span class="rip"></span><span class="rip r2"></span><span class="ring"></span><span class="dot"></span>
+</div>
+
+<div class="bar">
+  <span class="l"><a class="backlink" href="/">← 返回简历</a>王德玉 · 内容策划 / 视频 / vibecoding</span>
+  <span class="r">
+    <span class="st"><i></i>AVAILABLE</span>
+    <span class="num">02 PROJECTS</span>
+  </span>
+</div>
+
+<main class="wrapmain">
+
+  <section class="hero">
+    <h1>vibe builds<span class="ast">*</span></h1>
+    <div class="row">
+      <p class="note">两个都是自己从零做出来的 App：<b>一个给自己</b>，在情绪冲上来的时候按一下暂停；<b>一个给她</b>，是 22 岁生日那天的惊喜。都是从一句话需求开始，靠 <b>prompt</b> 和一遍遍调试长起来。点开卡片能看到问题、我给模型的 prompt，以及最后跑起来的样子。</p>
+      <p class="meta">
+        SELECTED WORK<br>
+        2026 / 02 PROJECTS<br>
+        点击卡片 → 拆解
+      </p>
+    </div>
+  </section>
+
+  <section class="works">
+    <div class="whead">
+      <span>两个 App：一个给自己，一个给她</span>
+      <span>01 FOR ME · 02 FOR HER</span>
+    </div>
+    <div class="wgrid">
+
+      <!-- 项目 01 -->
+      <a class="pcard" href="#p-01" data-open="p-01">
+        <div class="pcover cover-pause">
+          <div class="device"><img src="/assets/projects/pause-screen.png?v=2" alt="Pause 首页截图"></div>
+          <span class="badge live">自用 · LIVE</span>
+          <span class="phint">查看拆解 →</span>
+        </div>
+        <div class="pbody">
+          <h3><span class="idx">01</span>暂停 Pause</h3>
+          <p class="puse"><i></i>给自己 · 调节情绪和脾气</p>
+          <p>情绪冲上来的时候先停一下：写清发生了什么、脑子里那句话、有多强，AI 帮你分出轻重，再给一个今天就能做完的小动作。</p>
+          <div class="ptags"><span>React 19</span><span>Tailwind v4</span><span>Node · SQLite</span></div>
+        </div>
+      </a>
+
+      <!-- 项目 02 -->
+      <a class="pcard" href="#p-02" data-open="p-02">
+        <div class="pcover cover-ru22">
+          <img class="art" src="/assets/projects/ru22-icon.png" alt="茹的22岁 App 图标">
+          <span class="badge">生日礼物</span>
+          <span class="phint">查看拆解 →</span>
+        </div>
+        <div class="pbody">
+          <h3><span class="idx">02</span>茹的22岁</h3>
+          <p class="puse"><i></i>给女朋友 · 22 岁生日惊喜</p>
+          <p>把生日惊喜做成一个能装进她手机主屏的 App：签到、验证码、抽礼物卡、读信、拍立得，一步一屏地走完，一年后打开还在。</p>
+          <div class="ptags"><span>React 19</span><span>Fastify</span><span>PWA</span></div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="fline">
+      <span>有想法想一起做？聊聊 → <span class="hl">hi@wangdeyu.com</span></span>
+      <span>WeChat <span class="hl">15098638879</span></span>
+      <span>© 2026 王德玉</span>
+    </div>
+    <div class="giant">vibe<span class="ast">*</span></div>
+  </footer>
+
+</main>
+
+<!-- ================= 详情 01 ================= -->
+<section class="proj" id="p-01" aria-hidden="true">
+  <button class="pj-back" data-close>← 返回作品</button>
+  <div class="pj">
+    <div class="pj-kick"><span class="st">● LIVE</span><span>PROJECT 01</span><span>2026.11</span></div>
+    <h2>暂停 Pause</h2>
+    <p class="tagline">给自己做的情绪暂停键。情绪和脾气冲上来的时候，先花三十秒写下事实、想法和强度——AI 帮你分清哪些值得处理、哪些可以先放下，再给一个今天就能做完的小动作。</p>
+    <div class="demo" data-app="pause">
+      <div class="dphone">
+        <div class="dscr">
+          <div class="dload">PAUSE · LOADING</div>
+          <iframe data-src="/demo/pause/" title="暂停 Pause 真实前端"></iframe>
+        </div>
+      </div>
+      <p class="dnote">这一屏是 <b>Pause 真实前端</b>（React 19 构建产物，一行未改）：可以点「发生什么了？」写两句，看它怎么分级、怎么存进「最近发生的事」。整站<b>没有后端</b>——接口请求由前端 mock 接到本机快照上，AI 那段用本地规则模拟，只为让交互真能跑起来。<a href="/demo/pause/" target="_blank" rel="noopener">单独打开 ↗</a></p>
+    </div>
+    <div class="pj-meta">
+      <span><b>用途</b>给自己 · 调节情绪和脾气</span>
+      <span><b>技术栈</b>React 19 / Tailwind v4 / Vite</span>
+      <span><b>后端</b>Node + SQLite，本地 HTTPS 部署</span>
+      <span><b>我的角色</b>产品定义 / prompt / 前端 / 部署</span>
+      <span><b>形态</b>手机 PWA，自用中</span>
+    </div>
+
+    <div class="pj-blocks">
+      <div class="blk">
+        <h4>问题</h4>
+        <p>情绪上来时人只会反复想同一件事，写日记又太重，打开就放弃。需要的是一条最短的路：三句话讲完，就拿到下一步动作。</p>
+      </div>
+      <div class="blk dark">
+        <h4>PROMPT</h4>
+        <pre>把一次情绪记录拆成三段：
+1. <span class="s">事实</span>：只写发生了什么，不带评价
+2. <span class="s">想法</span>：当时脑子里冒出的那句话
+3. <span class="s">情绪强度</span>：0–100
+
+判级：L1 可以先放下 / L2 值得处理 / L3 现在就要处理
+最后给一个今天能做完的小动作，不超过一句话。</pre>
+      </div>
+      <div class="blk">
+        <h4>结果</h4>
+        <p>首页一屏看完「今天的状态、最近发生的事、今日练习」，点一下就能口述或打字记录，AI 自动归段分级并写进成长历史；连续记录后，能看到自己在冲动前停下来的次数。</p>
+      </div>
+    </div>
+
+    <div class="pj-actions">
+      <a class="btn ghost" href="/assets/projects/pause-screen.png?v=2" target="_blank" rel="noopener">看高清界面截图</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 详情 02 ================= -->
+<section class="proj" id="p-02" aria-hidden="true">
+  <button class="pj-back" data-close>← 返回作品</button>
+  <div class="pj">
+    <div class="pj-kick"><span class="st">● 私有部署</span><span>PROJECT 02</span><span>2026.12</span></div>
+    <h2>茹的22岁</h2>
+    <p class="tagline">给女朋友准备的 22 岁生日惊喜。不送一支看完就结束的视频，而是送一个能装进她手机主屏的 App：签到、验证码、抽礼物卡、读一封信、拍一张当天的照片，全都发生在生日那天。</p>
+    <div class="demo" data-app="ru">
+      <div class="dphone">
+        <div class="dscr">
+          <div class="dload">RU22 · LOADING</div>
+          <iframe data-src="/demo/ru22/" title="茹的22岁 真实前端（离线演示）"></iframe>
+        </div>
+      </div>
+      <p class="dnote">这一屏也是<b>真的</b>：茹的22岁的构建产物原样在跑（React 19），只是没有后端——接口由前端 mock 接本机快照，验证码里的真人照片换成了纯色块，影片和插画都是真实资源。点「进入生日惊喜」就能把签到、验证码、抽签、信、拍立得、祝福走一遍。<a href="/demo/ru22/" target="_blank" rel="noopener">单独打开 ↗</a></p>
+    </div>
+    <div class="pj-meta">
+      <span><b>用途</b>给女朋友 · 22 岁生日惊喜</span>
+      <span><b>技术栈</b>React 19 / Fastify / SQLite</span>
+      <span><b>形态</b>私有邀请制 PWA</span>
+      <span><b>我的角色</b>全栈实现 / 视觉与文案</span>
+      <span><b>部署</b>本地 HTTPS + 自签 CA</span>
+    </div>
+
+    <div class="pj-blocks">
+      <div class="blk">
+        <h4>问题</h4>
+        <p>想送一份不落灰的礼物。视频看完就结束了，网页很容易被忘掉——最好是她手机主屏上一个能点开的 App，每天打开都有新东西。</p>
+      </div>
+      <div class="blk dark">
+        <h4>PROMPT</h4>
+        <pre>做一个只有她能进的生日 App：
+- 邀请链接带签名 token，未授权访问一律返回空
+- 7 张礼物卡按天解锁，抽签必须<span class="s">服务端原子执行</span>，防重复、可恢复
+- 照片默认只留在本机，勾选才上传，服务端重新解码并去掉元数据
+- 断网要有明确提示，不能假装保存成功</pre>
+      </div>
+      <div class="blk">
+        <h4>结果</h4>
+        <p>iPhone 扫码 → 信任本地证书 → 添加到主屏幕，就是一个叫「茹的22岁」的独立 App；刷新、换设备都能恢复已抽的签，也能按需把照片同步到电脑上备份。</p>
+      </div>
+    </div>
+
+    <div class="pj-actions">
+      <a class="btn ghost" href="/assets/projects/ru22-icon.png" target="_blank" rel="noopener">看视觉素材</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const body = document.body;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 磁吸环光标 ---------- */
+  const finePointer = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (finePointer){
+    const mc = document.getElementById('magCur');
+    const ring = mc.querySelector('.ring');
+    let mx = innerWidth / 2, my = innerHeight / 2;
+    let x = mx, y = my, shown = false, running = false, hotEl = null;
+
+    function tick(){
+      let tx = mx, ty = my;
+      if (hotEl){
+        const b = hotEl.getBoundingClientRect();
+        tx += Math.max(-18, Math.min(18, (b.left + b.width / 2 - mx) * .1));
+        ty += Math.max(-18, Math.min(18, (b.top + b.height / 2 - my) * .1));
+      }
+      const dx = tx - x, dy = ty - y;
+      const k = reduce ? 1 : .2;
+      x += dx * k; y += dy * k;
+      const sp = Math.hypot(dx, dy);
+      const st = reduce ? 0 : Math.min(sp / 900, .2);
+      mc.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+      ring.style.transform = `rotate(${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg) scale(${(1 + st).toFixed(3)},${(1 - st * .8).toFixed(3)})`;
+      if (Math.abs(dx) > .2 || Math.abs(dy) > .2) requestAnimationFrame(tick);
+      else running = false;
+    }
+    addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY;
+      if (!shown){ shown = true; x = mx; y = my; mc.classList.add('on'); }
+      if (!running){ running = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+
+    const hot = 'a,button,.pcard,.pj-back';
+    document.addEventListener('pointerover', e => {
+      const t = e.target instanceof Element ? e.target.closest(hot) : null;
+      hotEl = t;
+      mc.classList.toggle('hover', !!t);
+    }, { passive: true });
+    addEventListener('pointerdown', () => {
+      mc.classList.remove('click');
+      void mc.offsetWidth;
+      mc.classList.add('click');
+      setTimeout(() => mc.classList.remove('click'), 700);
+    }, { passive: true });
+    addEventListener('pointerleave', () => { mc.classList.remove('on'); shown = false; hotEl = null; });
+    addEventListener('blur', () => { mc.classList.remove('on'); shown = false; hotEl = null; });
+  }
+
+  /* ---------- 卡片入场 ---------- */
+  const cards = [...document.querySelectorAll('.pcard')];
+  if (reduce) cards.forEach(c => c.classList.add('in'));
+  else {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: .18 });
+    cards.forEach((c, i) => { c.style.transitionDelay = (i * 90) + 'ms'; io.observe(c); });
+  }
+
+  /* ---------- 手机壳缩放：390×844 逻辑视口 -> 壳宽 ---------- */
+  function fitStages(){
+    document.querySelectorAll('.dscr').forEach(scr => {
+      const f = scr.querySelector('iframe');
+      if (!f) return;
+      const s = scr.clientWidth / 390;
+      if (s > 0) f.style.transform = 'scale(' + s + ')';
+    });
+  }
+  addEventListener('resize', fitStages);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(fitStages);
+    document.querySelectorAll('.dscr').forEach(scr => ro.observe(scr));
+  }
+  fitStages();
+
+  /* ---------- 详情页开合 ---------- */
+  let current = null;
+  let enteredByHash = false;   /* 从简历直接深链进来的（#p-01/#p-02），返回时应回简历 */
+  function backToResume(){
+    let same = false;
+    try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    if (same) history.back();
+    else location.href = '/';
+  }
+  function openProj(id, fromHash){
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (current) closeProj(true);
+    current = el;
+    el.classList.add('on');
+    el.setAttribute('aria-hidden', 'false');
+    el.scrollTop = 0;
+    if (fromHash) {
+      enteredByHash = true;
+      el.querySelectorAll('[data-close]').forEach(b => { b.textContent = '← 返回简历'; });
+    }
+    const onLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    el.querySelectorAll('iframe[data-src]').forEach(f => {
+      if (f.dataset.local && !onLocal) {
+        const ph = f.parentElement.querySelector('.dremote');
+        if (ph) ph.classList.add('on');
+        return;
+      }
+      if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src.replace('//localhost:', '//' + location.hostname + ':'));
+    });
+    fitStages();
+    body.classList.add('case-open');
+    body.style.overflow = 'hidden';
+    if (history.replaceState) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  }
+  function closeProj(instant){
+    if (!current) return;
+    const el = current;
+    el.classList.remove('on');
+    el.setAttribute('aria-hidden', 'true');
+    body.classList.remove('case-open');
+    body.style.overflow = '';
+    current = null;
+    if (instant === true) return;          /* 切换面板时不改动地址，也不跳转 */
+    if (enteredByHash) { backToResume(); return; }
+    if (history.replaceState) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  }
+
+  document.querySelectorAll('[data-open]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); openProj(a.dataset.open, false); });
+  });
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeProj(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeProj(false); });
+  addEventListener('popstate', () => {
+    const h = location.hash.replace('#', '');
+    if (!h && current) closeProj(false);
+  });
+
+  const hash = location.hash.replace('#', '');
+  if (hash && document.getElementById(hash)) openProj(hash, true);
+})();
+</script>
+</body>
+</html>

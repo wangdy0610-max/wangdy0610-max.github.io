@@ -1,0 +1,4 @@
+# Netlify 配置：没有构建步骤，deploy 目录本身就是站点根。
+# 路由规则在 ./_redirects，缓存头在 ./_headers，Netlify 会自动读取。
+[build]
+  publish = "."
